@@ -1,0 +1,32 @@
+<!-- FLASH MESSAGES -->
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+  <div style="color:red; margin-bottom: 15px;">
+      {% for msg in messages %}
+          <p>{{ msg }}</p>
+      {% endfor %}
+  </div>
+{% endif %}
+{% endwith %}
+
+<form method="POST">
+
+    <label>Login As:</label><br>
+    <select name="role" required>
+        <option value="patient">Patient</option>
+        <option value="doctor">Doctor</option>
+        <option value="admin">Admin</option>
+    </select>
+    <br><br>
+
+    <label>Username:</label><br>
+    <input type="text" name="username" required>
+    <br><br>
+
+    <label>Password:</label><br>
+    <input type="password" name="password" required>
+    <br><br>
+
+    <button type="submit">Login</button>
+
+</form>

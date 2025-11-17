@@ -1,5 +1,5 @@
 import os
-from flask import Flask, render_template, request, redirect, url_for, flash
+from flask import Flask, render_template, request, redirect, url_for, flash, session
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -66,10 +66,6 @@ class Treatment(db.Model):
     appointment = db.relationship('Appointment', backref='treatment', uselist=False)
 
 
-
-
-
-
 @app.route('/')
 def index():
     return "Hello, World!"
@@ -112,9 +108,64 @@ def register():
 
     return render_template('register.html')
 
-@app.route('/login')
+@app.route('/login', methods=['GET', 'POST'])
 def login():
-    return "Login page coming soon"
+    if request.method == 'POST':
+        role = request.form.get('role')       # NEW: dropdown choice
+        username = request.form.get('username')
+        password = request.form.get('password')
+
+        # PATIENT LOGIN
+        if role == 'patient':
+            user = Patient.query.filter_by(username=username).first()
+            if user and check_password_hash(user.password, password):
+                session['role'] = 'patient'
+                session['user_id'] = user.id
+                return redirect(url_for('patient_dashboard'))
+
+        # DOCTOR LOGIN
+        elif role == 'doctor':
+            user = Doctor.query.filter_by(username=username).first()
+            if user and check_password_hash(user.password, password):
+                session['role'] = 'doctor'
+                session['user_id'] = user.id
+                return redirect(url_for('doctor_dashboard'))
+
+        # ADMIN LOGIN
+        elif role == 'admin':
+            user = Admin.query.filter_by(username=username).first()
+            if user and check_password_hash(user.password, password):
+                session['role'] = 'admin'
+                session['user_id'] = user.id
+                return redirect(url_for('admin_dashboard'))
+
+        flash("Invalid username/password or role.", "error")
+        return redirect(url_for('login'))
+
+    return render_template('login.html')
+
+
+@app.route('/patient/dashboard')
+def patient_dashboard():
+    if session.get('role') != 'patient':
+        return "Unauthorized", 403
+    return "Welcome Patient!"
+
+
+@app.route('/admin/dashboard')
+def admin_dashboard():
+    if session.get('role') != 'admin':
+        return "Unauthorized", 403
+    return "Welcome Admin! Manage Doctors & Appointments."
+
+
+@app.route('/doctor/dashboard')
+def doctor_dashboard():
+    if session.get('role') != 'doctor':
+        return "Unauthorized", 403
+    return "Welcome Doctor! View your appointments."
+
+
 
 if __name__ == '__main__':
     with app.app_context():
@@ -123,7 +174,7 @@ if __name__ == '__main__':
         if not Admin.query.filter_by(username="admin").first():
             admin = Admin(
                 username="admin",
-                password=generate_password_hash("admin123")
+                password=generate_password_hash("admin123", method='pbkdf2:sha256')
             )
             db.session.add(admin)
 
