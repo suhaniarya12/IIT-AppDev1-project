@@ -1,0 +1,26 @@
+<h2>Search</h2>
+
+<form method="POST">
+    <input type="text" name="query" placeholder="Search..." required>
+    <button type="submit">Search</button>
+</form>
+
+{% if results %}
+    <h3>Patients</h3>
+    {% for p in results.patients %}
+        <p>{{ p.first_name }} {{ p.last_name }} - {{ p.phone }} (ID: {{ p.id }}) 
+           <a href="{{ url_for('delete_patient', patient_id=p.id) }}">Delete</a>
+        </p>
+    {% else %}
+        <p>No patients found.</p>
+    {% endfor %}
+
+    <h3>Doctors</h3>
+    {% for d in results.doctors %}
+        <p>{{ d.name }} - {{ d.specialisation }}
+           <a href="{{ url_for('delete_doctor', doctor_id=d.id) }}">Delete</a>
+        </p>
+    {% else %}
+        <p>No doctors found.</p>
+    {% endfor %}
+{% endif %}

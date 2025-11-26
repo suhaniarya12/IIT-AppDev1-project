@@ -22,6 +22,8 @@ class Patient(db.Model):
     phone = db.Column(db.String(15))
     dob = db.Column(db.Date)
     appointments = db.relationship('Appointment', backref='patient', lazy=True)
+    is_blacklisted = db.Column(db.Boolean, default=False)
+
 
 class Admin(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -36,6 +38,9 @@ class Doctor(db.Model):
     availability = db.Column(db.String(200))
     department_id = db.Column(db.Integer, db.ForeignKey('department.id'))
     appointments = db.relationship('Appointment', backref='doctor', lazy=True)
+    specialisation = db.Column(db.String(100))
+    is_blacklisted = db.Column(db.Boolean, default=False)
+
 
 class Department(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -68,7 +73,7 @@ class Treatment(db.Model):
 
 @app.route('/')
 def index():
-    return "Hello, World!"
+    return render_template('index.html')
 
 @app.route('/register', methods=['GET', 'POST'])
 def register():
@@ -118,19 +123,26 @@ def login():
         # PATIENT LOGIN
         if role == 'patient':
             user = Patient.query.filter_by(username=username).first()
-            if user and check_password_hash(user.password, password):
-                session['role'] = 'patient'
-                session['user_id'] = user.id
-                return redirect(url_for('patient_dashboard'))
+            if user:
+                if user.is_blacklisted:
+                    flash("Your account is blocked. Contact admin.", "error")
+                    return redirect(url_for('login'))
+                if check_password_hash(user.password, password):
+                    session['role'] = 'patient'
+                    session['user_id'] = user.id
+                    return redirect(url_for('patient_dashboard'))
 
         # DOCTOR LOGIN
         elif role == 'doctor':
             user = Doctor.query.filter_by(username=username).first()
-            if user and check_password_hash(user.password, password):
-                session['role'] = 'doctor'
-                session['user_id'] = user.id
-                return redirect(url_for('doctor_dashboard'))
-
+            if user:
+                if user.is_blacklisted:
+                    flash("Your account is blocked. Contact admin.", "error")
+                    return redirect(url_for('login'))
+                if check_password_hash(user.password, password):
+                    session['role'] = 'doctor'
+                    session['user_id'] = user.id
+                    return redirect(url_for('doctor_dashboard'))
         # ADMIN LOGIN
         elif role == 'admin':
             user = Admin.query.filter_by(username=username).first()
@@ -144,7 +156,6 @@ def login():
 
     return render_template('login.html')
 
-
 @app.route('/patient/dashboard')
 def patient_dashboard():
     if session.get('role') != 'patient':
@@ -155,8 +166,216 @@ def patient_dashboard():
 @app.route('/admin/dashboard')
 def admin_dashboard():
     if session.get('role') != 'admin':
+        return "Unauthorised", 403
+
+    total_doctors = Doctor.query.count()
+    total_patients = Patient.query.count()
+    total_appointments = Appointment.query.count()
+
+    return render_template(
+        'admin_dashboard.html',
+        total_doctors=total_doctors,
+        total_patients=total_patients,
+        total_appointments=total_appointments
+    )
+
+@app.route('/admin/add_doctor', methods=['GET', 'POST'])
+def add_doctor():
+    if session.get('role') != 'admin':
         return "Unauthorized", 403
-    return "Welcome Admin! Manage Doctors & Appointments."
+
+    if request.method == 'POST':
+        name = request.form.get('name')
+        username = request.form.get('username')
+        password = request.form.get('password')
+        specialisation = request.form.get('specialisation')
+
+        if Doctor.query.filter_by(username=username).first():
+            flash("Username already exists")
+            return redirect(url_for('add_doctor'))
+
+        doctor = Doctor(
+            name=name,
+            username=username,
+            password=generate_password_hash(password),
+            specialisation=specialisation
+        )
+        db.session.add(doctor)
+        db.session.commit()
+
+        flash("Doctor added!")
+        return redirect(url_for('admin_dashboard'))
+
+    return render_template('add_doctor.html')
+
+@app.route('/admin/view_doctors')
+def view_doctors():
+    if session.get('role') != 'admin':
+        return "Unauthorized", 403
+
+    doctors = Doctor.query.all()
+    return render_template('view_doctors.html', doctors=doctors)
+
+@app.route('/admin/edit_doctor/<int:doctor_id>', methods=['GET', 'POST'])
+def edit_doctor(doctor_id):
+    if session.get('role') != 'admin':
+        return "Unauthorized", 403
+
+    doctor = Doctor.query.get(doctor_id)
+
+    if request.method == 'POST':
+        doctor.name = request.form.get('name')
+        doctor.specialisation = request.form.get('specialisation')
+        db.session.commit()
+
+        flash("Doctor updated!")
+        return redirect(url_for('view_doctors'))
+
+    return render_template('edit_doctor.html', doctor=doctor)
+
+@app.route('/admin/edit_patient/<int:patient_id>', methods=['GET', 'POST'])
+def edit_patient(patient_id):
+    if session.get('role') != 'admin':
+        return "Unauthorized", 403
+
+    patient = Patient.query.get_or_404(patient_id)
+
+    if request.method == 'POST':
+        patient.first_name = request.form.get('first_name') or patient.first_name
+        patient.last_name = request.form.get('last_name') or patient.last_name
+        patient.phone = request.form.get('phone') or patient.phone
+        db.session.commit()
+
+        flash("Patient updated!", "success")
+        return redirect(url_for('view_patients'))
+
+    return render_template('edit_patient.html', patient=patient)
+
+
+@app.route('/admin/delete_doctor/<int:doctor_id>')
+def delete_doctor(doctor_id):
+    if session.get('role') != 'admin':
+        return "Unauthorized", 403
+
+    doctor = Doctor.query.get(doctor_id)
+    db.session.delete(doctor)
+    db.session.commit()
+
+    flash("Doctor deleted!")
+    return redirect(url_for('view_doctors'))
+
+@app.route('/admin/view_patients')
+def view_patients():
+    if session.get('role') != 'admin':
+        return "Unauthorized", 403
+
+    patients = Patient.query.all()
+    return render_template('view_patients.html', patients=patients)
+
+# DELETE patient
+@app.route('/admin/delete_patient/<int:patient_id>')
+def delete_patient(patient_id):
+    if session.get('role') != 'admin':
+        return "Unauthorized", 403
+
+    patient = Patient.query.get_or_404(patient_id)
+    db.session.delete(patient)
+    db.session.commit()
+    flash("Patient deleted permanently.", "success")
+    return redirect(url_for('view_patients'))
+
+# BLACKLIST patient
+@app.route('/admin/blacklist_patient/<int:patient_id>')
+def blacklist_patient(patient_id):
+    if session.get('role') != 'admin':
+        return "Unauthorized", 403
+
+    patient = Patient.query.get_or_404(patient_id)
+    patient.is_blacklisted = True
+    db.session.commit()
+    flash("Patient blacklisted.", "success")
+    return redirect(url_for('view_patients'))
+
+# UNBLACKLIST patient
+@app.route('/admin/unblacklist_patient/<int:patient_id>')
+def unblacklist_patient(patient_id):
+    if session.get('role') != 'admin':
+        return "Unauthorized", 403
+
+    patient = Patient.query.get_or_404(patient_id)
+    patient.is_blacklisted = False
+    db.session.commit()
+    flash("Patient un-blacklisted.", "success")
+    return redirect(url_for('view_patients'))
+
+# BLACKLIST doctor
+@app.route('/admin/blacklist_doctor/<int:doctor_id>')
+def blacklist_doctor(doctor_id):
+    if session.get('role') != 'admin':
+        return "Unauthorized", 403
+
+    doctor = Doctor.query.get_or_404(doctor_id)
+    doctor.is_blacklisted = True
+    db.session.commit()
+    flash("Doctor blacklisted.", "success")
+    return redirect(url_for('view_doctors'))
+
+# UNBLACKLIST doctor
+@app.route('/admin/unblacklist_doctor/<int:doctor_id>')
+def unblacklist_doctor(doctor_id):
+    if session.get('role') != 'admin':
+        return "Unauthorized", 403
+
+    doctor = Doctor.query.get_or_404(doctor_id)
+    doctor.is_blacklisted = False
+    db.session.commit()
+    flash("Doctor un-blacklisted.", "success")
+    return redirect(url_for('view_doctors'))
+
+
+@app.route('/admin/appointments')
+def view_appointments():
+    if session.get('role') != 'admin':
+        return "Unauthorized", 403
+
+    today = datetime.now().date()
+    upcoming = Appointment.query.filter(Appointment.date >= today).order_by(Appointment.date, Appointment.time).all()
+    past = Appointment.query.filter(Appointment.date < today).order_by(Appointment.date.desc(), Appointment.time.desc()).all()
+
+    return render_template('view_appointments.html', upcoming=upcoming, past=past)
+
+
+@app.route('/admin/search', methods=['GET', 'POST'])
+def admin_search():
+    if session.get('role') != 'admin':
+        return "Unauthorized", 403
+
+    results = None
+
+    if request.method == 'POST':
+        q = request.form.get('query')
+
+        # Search Patients by name, id, or phone
+        patients = Patient.query.filter(
+            (Patient.first_name.contains(q)) |
+            (Patient.last_name.contains(q)) |
+            (Patient.phone.contains(q)) |
+            (Patient.id == q)
+        ).all()
+
+        # Search Doctors by name or specialisation
+        doctors = Doctor.query.filter(
+            (Doctor.name.contains(q)) |
+            (Doctor.specialisation.contains(q))
+        ).all()
+
+        results = {
+            "patients": patients,
+            "doctors": doctors
+        }
+
+    return render_template("search.html", results=results)
+
 
 
 @app.route('/doctor/dashboard')

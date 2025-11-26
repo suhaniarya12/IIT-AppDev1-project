@@ -1,0 +1,38 @@
+<h2>Admin Dashboard</h2>
+
+<p>Total Doctors: {{ total_doctors }}</p>
+<p>Total Patients: {{ total_patients }}</p>
+<p>Total Appointments: {{ total_appointments }}</p>
+
+<hr>
+
+<h3>Manage Doctors</h3>
+<ul>
+    <li><a href="{{ url_for('add_doctor') }}">Add New Doctor</a></li>
+    <li><a href="{{ url_for('view_doctors') }}">View / Edit / Delete / Blacklist Doctors</a></li>
+</ul>
+
+<hr>
+
+<h3>Manage Patients</h3>
+<ul>
+    <li><a href="{{ url_for('view_patients') }}">View / Delete / Blacklist Patients</a></li>
+</ul>
+
+<hr>
+
+<h3>Appointments</h3>
+<ul>
+    <li><a href="{{ url_for('view_appointments') }}">View All Appointments</a></li>
+</ul>
+
+<hr>
+
+<h3>Search</h3>
+<ul>
+    <li><a href="{{ url_for('admin_search') }}">Search Patients / Doctors</a></li>
+</ul>
+
+<hr>
+
+<a href="{{ url_for('login') }}">Logout</a>

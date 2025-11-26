@@ -1,0 +1,11 @@
+<h2>Edit Patient</h2>
+
+<form method="POST">
+    First name: <input type="text" name="first_name" value="{{ patient.first_name }}"><br><br>
+    Last name: <input type="text" name="last_name" value="{{ patient.last_name }}"><br><br>
+    Phone: <input type="text" name="phone" value="{{ patient.phone }}"><br><br>
+
+    <button type="submit">Save</button>
+</form>
+<br>
+<a href="{{ url_for('view_patients') }}">Back to patients</a>
