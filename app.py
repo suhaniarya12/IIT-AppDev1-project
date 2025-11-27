@@ -1,7 +1,7 @@
 import os
 from flask import Flask, render_template, request, redirect, url_for, flash, session
 from flask_sqlalchemy import SQLAlchemy
-from datetime import datetime
+from datetime import date, datetime
 from werkzeug.security import generate_password_hash, check_password_hash
 
 basedir = os.path.abspath(os.path.dirname(__file__))
@@ -377,13 +377,186 @@ def admin_search():
     return render_template("search.html", results=results)
 
 
-
 @app.route('/doctor/dashboard')
 def doctor_dashboard():
     if session.get('role') != 'doctor':
         return "Unauthorized", 403
-    return "Welcome Doctor! View your appointments."
 
+    doctor_id = session.get('user_id')
+    doctor = Doctor.query.get_or_404(doctor_id)
+
+    today = date.today()
+
+    # Today's appointments for this doctor
+    todays_appointments = Appointment.query.filter(
+        Appointment.doctor_id == doctor_id,
+        Appointment.date == today
+    ).order_by(Appointment.time).all()
+
+    # Number of upcoming appointments (today or future)
+    upcoming_count = Appointment.query.filter(
+        Appointment.doctor_id == doctor_id,
+        Appointment.date >= today
+    ).count()
+
+    return render_template(
+        'doctor_dashboard.html',
+        doctor=doctor,
+        todays_appointments=todays_appointments,
+        upcoming_count=upcoming_count
+    )
+
+@app.route('/doctor/appointments')
+def doctor_all_appointments():
+    if session.get('role') != 'doctor':
+        return "Unauthorized", 403
+
+    doctor_id = session.get('user_id')
+    appointments = Appointment.query.filter_by(doctor_id=doctor_id)\
+                                    .order_by(Appointment.date, Appointment.time)\
+                                    .all()
+
+    return render_template('doctor_appointments.html', appointments=appointments)
+
+@app.route('/doctor/appointment/<int:appointment_id>/complete')
+def complete_appointment(appointment_id):
+    if session.get('role') != 'doctor':
+        return "Unauthorized", 403
+
+    appointment = Appointment.query.get_or_404(appointment_id)
+    appointment.status = "Completed"
+    db.session.commit()
+
+    flash("Appointment marked as completed.", "success")
+    return redirect(url_for('doctor_all_appointments'))
+
+@app.route('/doctor/appointment/<int:appointment_id>/cancel')
+def cancel_appointment(appointment_id):
+    if session.get('role') != 'doctor':
+        return "Unauthorized", 403
+
+    appointment = Appointment.query.get_or_404(appointment_id)
+    appointment.status = "Cancelled"
+    db.session.commit()
+
+    flash("Appointment cancelled.", "success")
+    return redirect(url_for('doctor_all_appointments'))
+
+@app.route('/doctor/appointments/weekly')
+def doctor_weekly_appointments():
+    if session.get('role') != 'doctor':
+        return "Unauthorized", 403
+
+    doctor_id = session['user_id']
+    today = date.today()
+    next_week = today.replace(day=today.day + 7)
+
+    appointments = Appointment.query.filter(
+        Appointment.doctor_id == doctor_id,
+        Appointment.date >= today,
+        Appointment.date <= next_week
+    ).order_by(Appointment.date, Appointment.time).all()
+
+    return render_template('doctor_weekly_appointments.html', appointments=appointments)
+
+
+@app.route('/doctor/treatment/<int:appointment_id>/add', methods=['GET', 'POST'])
+def add_treatment(appointment_id):
+    if session.get('role') != 'doctor':
+        return "Unauthorized", 403
+
+    appointment = Appointment.query.get_or_404(appointment_id)
+
+    if request.method == 'POST':
+        diagnosis = request.form.get('diagnosis')
+        prescription = request.form.get('prescription')
+        notes = request.form.get('notes')
+
+        treatment = Treatment(
+            appointment_id=appointment.id,
+            diagnosis=diagnosis,
+            prescription=prescription,
+            notes=notes
+        )
+
+        appointment.status = "Completed"
+
+        db.session.add(treatment)
+        db.session.commit()
+
+        flash("Treatment added successfully.", "success")
+        return redirect(url_for('doctor_all_appointments'))
+
+    return render_template('add_treatment.html', appointment=appointment)
+
+@app.route('/doctor/treatment/<int:appointment_id>/edit', methods=['GET', 'POST'])
+def edit_treatment(appointment_id):
+    if session.get('role') != 'doctor':
+        return "Unauthorized", 403
+
+    appointment = Appointment.query.get_or_404(appointment_id)
+    treatment = appointment.treatment
+
+    if request.method == 'POST':
+        treatment.diagnosis = request.form.get('diagnosis')
+        treatment.prescription = request.form.get('prescription')
+        treatment.notes = request.form.get('notes')
+        db.session.commit()
+
+        flash("Treatment updated.", "success")
+        return redirect(url_for('doctor_all_appointments'))
+
+    return render_template('edit_treatment.html', treatment=treatment, appointment=appointment)
+
+@app.route('/doctor/update_availability', methods=['GET', 'POST'])
+def doctor_update_availability():
+    if session.get('role') != 'doctor':
+        return "Unauthorized", 403
+
+    doctor = Doctor.query.get(session['user_id'])
+
+    if request.method == 'POST':
+        doctor.availability = request.form.get('availability')
+        db.session.commit()
+        flash("Availability updated!", "success")
+        return redirect(url_for('doctor_dashboard'))
+
+    return render_template('doctor_update_availability.html', doctor=doctor)
+
+@app.route('/doctor/patient/<int:patient_id>/history')
+def patient_history(patient_id):
+    if session.get('role') != 'doctor':
+        return "Unauthorized", 403
+
+    patient = Patient.query.get_or_404(patient_id)
+
+    history = Appointment.query.filter_by(patient_id=patient_id)\
+        .order_by(Appointment.date.desc()).all()
+
+    return render_template('patient_history.html', patient=patient, history=history)
+
+
+@app.route('/doctor/edit_profile', methods=['GET', 'POST'])
+def doctor_edit_profile():
+    if session.get('role') != 'doctor':
+        return "Unauthorized", 403
+
+    doctor = Doctor.query.get(session['user_id'])
+
+    if request.method == 'POST':
+        doctor.name = request.form.get('name')
+        doctor.username = request.form.get('username')
+        doctor.specialisation = request.form.get('specialisation')
+
+        new_password = request.form.get('password')
+        if new_password:
+            doctor.password = generate_password_hash(new_password)
+
+        db.session.commit()
+        flash("Profile updated!", "success")
+        return redirect(url_for('doctor_dashboard'))
+
+    return render_template('doctor_edit_profile.html', doctor=doctor)
 
 
 if __name__ == '__main__':

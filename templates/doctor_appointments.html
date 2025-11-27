@@ -1,0 +1,34 @@
+<h2>All Appointments</h2>
+
+{% if appointments %}
+<table border="1" cellpadding="6">
+    <tr>
+        <th>Date</th>
+        <th>Time</th>
+        <th>Patient</th>
+        <th>Status</th>
+        <th>Actions</th>
+    </tr>
+
+    {% for a in appointments %}
+    <tr>
+        <td>{{ a.date }}</td>
+        <td>{{ a.time }}</td>
+        <td>{{ a.patient.first_name }} {{ a.patient.last_name }}</td>
+        <td>{{ a.status }}</td>
+
+        <td>
+            <a href="{{ url_for('complete_appointment', appointment_id=a.id) }}">Complete</a> |
+            <a href="{{ url_for('cancel_appointment', appointment_id=a.id) }}">Cancel</a> |
+            <a href="{{ url_for('add_treatment', appointment_id=a.id) }}">Add Treatment</a> |
+            <a href="{{ url_for('patient_history', patient_id=a.patient.id) }}">History</a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p>No appointments found.</p>
+{% endif %}
+
+<br>
+<a href="{{ url_for('doctor_dashboard') }}">Back</a>

@@ -1,0 +1,13 @@
+<h2>Update Availability</h2>
+
+<form method="POST">
+    <label>Availability (e.g. Mon-Fri, 10am–5pm):</label><br>
+    <input type="text" name="availability"
+           value="{{ doctor.availability or '' }}">
+    <br><br>
+
+    <button type="submit">Save</button>
+</form>
+
+<br>
+<a href="{{ url_for('doctor_dashboard') }}">Back</a>

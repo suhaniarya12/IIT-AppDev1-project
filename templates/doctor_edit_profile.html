@@ -1,0 +1,25 @@
+<h2>Edit Profile</h2>
+
+<form method="POST">
+
+    <label>Name:</label><br>
+    <input type="text" name="name" value="{{ doctor.name }}">
+    <br><br>
+
+    <label>Username:</label><br>
+    <input type="text" name="username" value="{{ doctor.username }}">
+    <br><br>
+
+    <label>Specialisation:</label><br>
+    <input type="text" name="specialisation" value="{{ doctor.specialisation }}">
+    <br><br>
+
+    <label>New Password (leave blank if unchanged):</label><br>
+    <input type="password" name="password">
+    <br><br>
+
+    <button type="submit">Save</button>
+</form>
+
+<br>
+<a href="{{ url_for('doctor_dashboard') }}">Back</a>

@@ -1,0 +1,39 @@
+<h2>Doctor Dashboard</h2>
+
+<p>Welcome Dr. {{ doctor.name }}!</p>
+
+<p><strong>Total upcoming appointments:</strong> {{ upcoming_count }}</p>
+
+<hr>
+
+<h3>Today's Appointments ({{ todays_appointments|length }})</h3>
+
+{% if todays_appointments %}
+<table border="1" cellpadding="6">
+    <tr>
+        <th>Time</th>
+        <th>Patient</th>
+        <th>Status</th>
+    </tr>
+
+    {% for a in todays_appointments %}
+    <tr>
+        <td>{{ a.time }}</td>
+        <td>{{ a.patient.first_name }} {{ a.patient.last_name }}</td>
+        <td>{{ a.status }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p>No appointments today.</p>
+{% endif %}
+
+<hr>
+
+<ul>
+    <li><a href="{{ url_for('doctor_all_appointments') }}">View all appointments</a></li>
+    <li><a href="{{ url_for('doctor_update_availability') }}">Update Availability</a></li>
+    <li><a href="{{ url_for('doctor_edit_profile') }}">Edit Profile</a></li>
+    <li><a href="{{ url_for('index') }}">Home</a></li>
+</ul>
+

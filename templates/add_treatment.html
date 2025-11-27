@@ -1,0 +1,16 @@
+<h2>Add Treatment</h2>
+
+<form method="POST">
+    <label>Diagnosis:</label><br>
+    <textarea name="diagnosis"></textarea><br><br>
+
+    <label>Prescription:</label><br>
+    <textarea name="prescription"></textarea><br><br>
+
+    <label>Notes:</label><br>
+    <textarea name="notes"></textarea><br><br>
+
+    <button type="submit">Save</button>
+</form>
+
+<a href="{{ url_for('doctor_all_appointments') }}">Back</a>

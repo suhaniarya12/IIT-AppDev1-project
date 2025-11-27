@@ -1,0 +1,16 @@
+<h2>Edit Treatment</h2>
+
+<form method="POST">
+    <label>Diagnosis:</label><br>
+    <textarea name="diagnosis">{{ treatment.diagnosis }}</textarea><br><br>
+
+    <label>Prescription:</label><br>
+    <textarea name="prescription">{{ treatment.prescription }}</textarea><br><br>
+
+    <label>Notes:</label><br>
+    <textarea name="notes">{{ treatment.notes }}</textarea><br><br>
+
+    <button type="submit">Update</button>
+</form>
+
+<a href="{{ url_for('doctor_all_appointments') }}">Back</a>
