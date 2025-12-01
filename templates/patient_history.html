@@ -1,34 +1,54 @@
-<h2>Medical History – {{ patient.first_name }} {{ patient.last_name }}</h2>
+{% extends "base.html" %}
 
-{% if history %}
-<table border="1" cellpadding="6">
-    <tr>
-        <th>Date</th>
-        <th>Doctor</th>
-        <th>Status</th>
-        <th>Diagnosis</th>
-        <th>Prescription</th>
-    </tr>
+{% block title %}Medical History{% endblock %}
 
-    {% for a in history %}
-    <tr>
-        <td>{{ a.date }}</td>
-        <td>{{ a.doctor.name }}</td>
-        <td>{{ a.status }}</td>
+{% block content %}
 
-        {% if a.treatment %}
-            <td>{{ a.treatment.diagnosis }}</td>
-            <td>{{ a.treatment.prescription }}</td>
-        {% else %}
-            <td>-</td>
-            <td>-</td>
-        {% endif %}
+<div class="card" style="max-width: 900px; margin:auto;">
 
-    </tr>
-    {% endfor %}
-</table>
-{% else %}
-<p>No medical history found.</p>
-{% endif %}
+    <h2 style="color:#d63384; font-weight:600; margin-bottom:20px;">
+        Medical History – {{ patient.first_name }} {{ patient.last_name }}
+    </h2>
 
-<a href="{{ url_for('doctor_dashboard') }}">Back</a>
+    {% if history %}
+
+    <table class="pretty-table">
+        <tr>
+            <th>Date</th>
+            <th>Doctor</th>
+            <th>Status</th>
+            <th>Diagnosis</th>
+            <th>Prescription</th>
+        </tr>
+
+        {% for a in history %}
+        <tr>
+            <td>{{ a.date }}</td>
+            <td>{{ a.doctor.name }}</td>
+            <td>{{ a.status }}</td>
+
+            {% if a.treatment %}
+                <td>{{ a.treatment.diagnosis }}</td>
+                <td>{{ a.treatment.prescription }}</td>
+            {% else %}
+                <td>-</td>
+                <td>-</td>
+            {% endif %}
+        </tr>
+        {% endfor %}
+    </table>
+
+    {% else %}
+        <p style="font-size:16px; color:#888; margin-top:10px;">No medical history found.</p>
+    {% endif %}
+
+</div>
+
+<!-- Back button outside the card -->
+<div style="max-width:900px; margin: 20px auto; text-align:center;">
+    <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-secondary" style="width:200px;">
+        Back
+    </a>
+</div>
+
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="card" style="max-width: 600px; margin:auto;">
+
+    <h2 style="color:#d63384; font-weight:600;">
+        Welcome, {{ patient.first_name }}!
+    </h2>
+
+      <!-- Flash messages -->
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div style="color: crimson; margin-bottom: 15px; font-weight: 500;">
+          {% for msg in messages %}
+              <p>{{ msg }}</p>
+          {% endfor %}
+      </div>
+    {% endif %}
+    {% endwith %}
+
+    <p style="font-size: 16px;">
+        <strong style="color:#d63384;">Upcoming Appointments:</strong> {{ upcoming_count }}
+    </p>
+
+    <p style="font-size: 16px;">
+        <strong style="color:#d63384;">Past Appointments:</strong> {{ past_count }}
+    </p>
+
+    <hr style="border: 0; border-top: 1px solid #ffd6e7; margin: 20px 0;">
+
+    <h3 style="color:#d63384; font-weight:600; margin-bottom:15px;">
+        Quick Links
+    </h3>
+
+    <ul style="list-style: none; padding-left:0; text-align:left;">
+        <li style="margin-bottom: 10px;">
+            <a href="{{ url_for('patient_profile') }}">→ View Profile</a>
+        </li>
+
+        <li style="margin-bottom: 10px;">
+            <a href="{{ url_for('patient_edit_profile') }}">→ Edit Profile</a>
+        </li>
+
+        <li style="margin-bottom: 10px;">
+            <a href="{{ url_for('search_doctors') }}">→ Search Doctors</a>
+        </li>
+
+        <li style="margin-bottom: 10px;">
+            <a href="{{ url_for('patient_upcoming') }}">→ My Upcoming Appointments</a>
+        </li>
+
+        <li style="margin-bottom: 10px;">
+            <a href="{{ url_for('patient_past') }}">→ My Past Appointments</a>
+        </li>
+    </ul>
+
+    <a href="{{ url_for('search_doctors') }}" 
+    class="btn btn-primary"
+    style="width:80%; margin:20px auto 0 auto; display:block; text-align:center;">
+    Book Appointment
+    </a>
+
+    <a href="{{ url_for('login') }}" 
+    class="btn btn-primary"
+    style="width:80%; margin:20px auto 0 auto; display:block; text-align:center;">
+    logout
+    </a>
+
+</div>
+
+{% endblock %}
+

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Past Appointments{% endblock %}
+
+{% block content %}
+
+<div class="card" style="max-width: 900px; margin:auto;">
+
+    <h2 style="color:#d63384; font-weight:600; margin-bottom:20px;">
+        Past Appointments
+    </h2>
+
+    <table class="table1">
+        <tr>
+            <th>Doctor</th>
+            <th>Date</th>
+            <th>Diagnosis</th>
+            <th>Prescription</th>
+            <th>Notes</th>
+        </tr>
+
+        {% for a in appts %}
+        <tr>
+            <td>{{ a.doctor.name }}</td>
+            <td>{{ a.date }}</td>
+            <td>{{ a.treatment.diagnosis if a.treatment else 'N/A' }}</td>
+            <td>{{ a.treatment.prescription if a.treatment else 'N/A' }}</td>
+            <td>{{ a.treatment.notes if a.treatment else 'N/A' }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="5" style="text-align:center; color:#888;">
+                No past appointments.
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+</div>
+
+<div style="max-width:900px; margin: 20px auto; text-align:center;">
+    <a href="{{ url_for('patient_dashboard') }}" 
+       class="btn btn-secondary" 
+       style="width:200px;">
+       Back
+    </a>
+</div>
+
+{% endblock %}

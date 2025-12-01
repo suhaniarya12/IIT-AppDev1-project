@@ -1,26 +1,90 @@
-<h2>Search</h2>
+{% extends "base.html" %}
 
-<form method="POST">
-    <input type="text" name="query" placeholder="Search..." required>
-    <button type="submit">Search</button>
-</form>
+{% block title %}Search{% endblock %}
 
-{% if results %}
-    <h3>Patients</h3>
-    {% for p in results.patients %}
-        <p>{{ p.first_name }} {{ p.last_name }} - {{ p.phone }} (ID: {{ p.id }}) 
-           <a href="{{ url_for('delete_patient', patient_id=p.id) }}">Delete</a>
-        </p>
-    {% else %}
-        <p>No patients found.</p>
-    {% endfor %}
+{% block content %}
 
-    <h3>Doctors</h3>
-    {% for d in results.doctors %}
-        <p>{{ d.name }} - {{ d.specialisation }}
-           <a href="{{ url_for('delete_doctor', doctor_id=d.id) }}">Delete</a>
-        </p>
-    {% else %}
-        <p>No doctors found.</p>
-    {% endfor %}
-{% endif %}
+<div class="card" style="max-width: 700px; margin:auto; padding-bottom:25px;">
+
+    <h2 style="text-align:center; color:#d63384; font-weight:600; margin-bottom:10px;">
+        Search
+    </h2>
+
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div style="color: crimson; margin-bottom: 15px; font-weight: 500; text-align:center;">
+          {% for msg in messages %}
+              <p>{{ msg }}</p>
+          {% endfor %}
+      </div>
+    {% endif %}
+    {% endwith %}
+
+    <form method="POST" style="text-align:center; margin-bottom:20px;">
+
+        <input type="text" 
+               name="query" 
+               placeholder="Search..." 
+               required
+               style="padding:10px; width:70%; border:1px solid #ffbcd3; border-radius:8px;">
+
+        <button type="submit" 
+                class="btn btn-primary" 
+                style="padding:10px 20px; margin-left:8px;">
+            Search
+        </button>
+
+    </form>
+
+    {% if results %}
+    
+        <h3 style="color:#d63384; margin-top:20px;">Patients</h3>
+
+        {% if results.patients %}
+            <div style="padding-left:10px;">
+            {% for p in results.patients %}
+                <p style="margin:8px 0;">
+                    <strong>{{ p.first_name }} {{ p.last_name }}</strong> — {{ p.phone or "No phone" }}
+                    <span style="color:#555;">(ID: {{ p.id }})</span>
+                    <a href="{{ url_for('delete_patient', patient_id=p.id) }}" 
+                       style="color:#d63384; margin-left:10px;">
+                        Delete
+                    </a>
+                </p>
+            {% endfor %}
+            </div>
+        {% else %}
+            <p style="color:#777;">No patients found.</p>
+        {% endif %}
+
+        <h3 style="color:#d63384; margin-top:25px;">Doctors</h3>
+
+        {% if results.doctors %}
+            <div style="padding-left:10px;">
+            {% for d in results.doctors %}
+                <p style="margin:8px 0;">
+                    <strong>{{ d.name }}</strong> — {{ d.specialisation }}
+                    <a href="{{ url_for('delete_doctor', doctor_id=d.id) }}" 
+                       style="color:#d63384; margin-left:10px;">
+                        Delete
+                    </a>
+                </p>
+            {% endfor %}
+            </div>
+        {% else %}
+            <p style="color:#777;">No doctors found.</p>
+        {% endif %}
+
+    {% endif %}
+
+</div>
+
+<div style="text-align:center; margin-top:20px;">
+    <a href="{{ url_for('admin_dashboard') }}" 
+       class="btn btn-secondary" 
+       style="width:250px;">
+        Back to Dashboard
+    </a>
+</div>
+
+{% endblock %}

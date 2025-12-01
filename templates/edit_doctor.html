@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Doctor{% endblock %}
+
+{% block content %}
+
+<div class="card" style="max-width: 650px; margin:auto; padding-bottom:25px;">
+
+    <h2 style="text-align:center; color:#d63384; font-weight:600; margin-bottom:10px;">
+        Edit Doctor
+    </h2>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div style="color: crimson; margin-bottom: 15px; font-weight: 500; text-align:center;">
+          {% for msg in messages %}
+              <p>{{ msg }}</p>
+          {% endfor %}
+      </div>
+    {% endif %}
+    {% endwith %}
+
+    <form method="POST" style="text-align:left; max-width:450px; margin:auto;">
+
+        <label style="font-weight:600;">Name:</label><br>
+        <input type="text" name="name" value="{{ doctor.name }}" class="form-input">
+        <br><br>
+
+        <label style="font-weight:600;">Username:</label><br>
+        <input type="text" name="username" value="{{ doctor.username }}" class="form-input">
+        <br><br>
+
+        <label style="font-weight:600;">New Password (leave blank to keep existing):</label><br>
+        <input type="password" name="password" class="form-input">
+        <br><br>
+
+        <label style="font-weight:600;">Specialisation:</label><br>
+        <input type="text" name="specialisation" value="{{ doctor.specialisation }}" class="form-input">
+        <br><br>
+
+        <label style="font-weight:600;">Availability:</label><br>
+        <input type="text" name="availability" value="{{ doctor.availability }}" class="form-input">
+        <br><br>
+
+        <label style="font-weight:600;">Department ID:</label><br>
+        <input type="number" name="department_id" value="{{ doctor.department_id }}" class="form-input">
+        <br><br>
+
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:10px;">
+            Save Changes
+        </button>
+
+    </form>
+
+</div>
+
+<div style="text-align:center; margin-top:20px;">
+    <a href="{{ url_for('view_doctors') }}" class="btn btn-secondary" style="width:200px;">
+        Back
+    </a>
+</div>
+
+{% endblock %}

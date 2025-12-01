@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Select Time{% endblock %}
+
+{% block content %}
+
+<div class="card" style="max-width: 600px; margin:auto; text-align:center;">
+
+    <h2 style="color:#d63384; font-weight:600; margin-bottom:15px;">
+        Select Time
+    </h2>
+
+    <p style="font-size:16px;">
+        <strong style="color:#d63384;">Date:</strong> {{ date }} <br>
+        <strong style="color:#d63384;">Slot:</strong> {{ slot }}
+    </p>
+
+    <style>
+        .time-btn {
+            padding: 10px 16px;
+            margin: 6px;
+            border-radius: 10px;
+            border: 1px solid #ffbcd3;
+            cursor: pointer;
+            background: #ffe4ef;
+            color: #a61c6e;
+            font-weight: 500;
+            display: inline-block;
+            transition: 0.25s;
+        }
+        .time-btn:hover {
+            background: #ffd6e7;
+        }
+        input[type="radio"] {
+            display: none;
+        }
+        input[type="radio"]:checked + .time-btn {
+            background: #d63384;
+            color: white;
+            border-color: #d63384;
+        }
+    </style>
+
+    <form method="POST" action="{{ url_for('confirm_booking', doctor_id=doctor.id) }}" style="margin-top:20px;">
+
+        <input type="hidden" name="date" value="{{ date }}">
+        <input type="hidden" name="slot" value="{{ slot }}">
+
+        {% for t in times %}
+            <label style="display:inline-block;">
+                <input type="radio" name="time" value="{{ t }}" required>
+                <span class="time-btn">{{ t }}</span>
+            </label>
+        {% endfor %}
+
+        <br><br>
+
+        <button class="btn btn-primary" style="width:80%; margin-top:10px;">
+            Confirm Appointment
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

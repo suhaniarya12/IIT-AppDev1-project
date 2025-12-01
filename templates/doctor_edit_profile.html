@@ -1,25 +1,56 @@
-<h2>Edit Profile</h2>
+{% extends "base.html" %}
 
-<form method="POST">
+{% block title %}Edit Profile{% endblock %}
 
-    <label>Name:</label><br>
-    <input type="text" name="name" value="{{ doctor.name }}">
-    <br><br>
+{% block content %}
 
-    <label>Username:</label><br>
-    <input type="text" name="username" value="{{ doctor.username }}">
-    <br><br>
+<div class="card" style="max-width: 600px; margin:auto; padding-bottom:30px;">
 
-    <label>Specialisation:</label><br>
-    <input type="text" name="specialisation" value="{{ doctor.specialisation }}">
-    <br><br>
+    <h2 style="text-align:center; color:#d63384; font-weight:600; margin-bottom:10px;">
+        Edit Profile
+    </h2>
 
-    <label>New Password (leave blank if unchanged):</label><br>
-    <input type="password" name="password">
-    <br><br>
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div style="color: crimson; margin-bottom: 15px; font-weight: 500; text-align:center;">
+          {% for msg in messages %}
+              <p>{{ msg }}</p>
+          {% endfor %}
+      </div>
+    {% endif %}
+    {% endwith %}
 
-    <button type="submit">Save</button>
-</form>
+    <form method="POST" style="text-align:left; max-width:400px; margin:auto;">
 
-<br>
-<a href="{{ url_for('doctor_dashboard') }}">Back</a>
+        <label style="font-weight:600;">Name:</label><br>
+        <input type="text" name="name" value="{{ doctor.name }}" class="form-input">
+        <br><br>
+
+        <label style="font-weight:600;">Username:</label><br>
+        <input type="text" name="username" value="{{ doctor.username }}" class="form-input">
+        <br><br>
+
+        <label style="font-weight:600;">Specialisation:</label><br>
+        <input type="text" name="specialisation" value="{{ doctor.specialisation }}" class="form-input">
+        <br><br>
+
+        <label style="font-weight:600;">New Password (optional):</label><br>
+        <input type="password" name="password" class="form-input">
+        <br><br>
+
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:10px;">
+            Save Changes
+        </button>
+
+    </form>
+
+</div>
+
+<div style="text-align:center; margin-top:20px;">
+    <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-secondary" style="width:200px;">
+        Back
+    </a>
+</div>
+
+{% endblock %}

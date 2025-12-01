@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Upcoming Appointments{% endblock %}
+
+{% block content %}
+
+
+
+<div class="card" style="max-width: 900px; margin:auto;">
+
+    <h2 style="color:#d63384; font-weight:600; margin-bottom:20px;">
+        Upcoming Appointments
+    </h2>
+
+        <!-- Flash messages -->
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div style="color: crimson; margin-bottom: 15px; font-weight: 500;">
+          {% for msg in messages %}
+              <p>{{ msg }}</p>
+          {% endfor %}
+      </div>
+    {% endif %}
+    {% endwith %}
+
+    <table class="table1">
+        <tr>
+            <th>Doctor</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+
+        {% for a in appts %}
+        <tr>
+            <td>{{ a.doctor.name }}</td>
+            <td>{{ a.date }}</td>
+            <td>{{ a.time }}</td>
+            <td>{{ a.status }}</td>
+            <td>
+                <a href="{{ url_for('cancel_patient_appointment', appointment_id=a.id) }}" style="color:#d63384;"
+                   onclick="return confirm('Cancel this appointment?');">Cancel</a>
+            
+                <a href="{{ url_for('reschedule_step1', appointment_id=a.id) }}" style="color:#d63384;">
+                    Reschedule
+                </a>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="5" style="text-align:center; color:#888;">
+                No upcoming appointments.
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+</div>
+
+<div style="max-width:900px; margin:20px auto; text-align:center;">
+    <a href="{{ url_for('patient_dashboard') }}" class="btn btn-secondary" style="width:200px;">
+        Back
+    </a>
+</div>
+
+{% endblock %}

@@ -1,11 +1,51 @@
-<h2>Edit Patient</h2>
+{% extends "base.html" %}
 
-<form method="POST">
-    First name: <input type="text" name="first_name" value="{{ patient.first_name }}"><br><br>
-    Last name: <input type="text" name="last_name" value="{{ patient.last_name }}"><br><br>
-    Phone: <input type="text" name="phone" value="{{ patient.phone }}"><br><br>
+{% block title %}Edit Patient{% endblock %}
 
-    <button type="submit">Save</button>
-</form>
-<br>
-<a href="{{ url_for('view_patients') }}">Back to patients</a>
+{% block content %}
+
+<div class="card" style="max-width: 600px; margin:auto; padding-bottom:25px;">
+
+    <h2 style="text-align:center; color:#d63384; font-weight:600; margin-bottom:10px;">
+        Edit Patient
+    </h2>
+
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div style="color: crimson; margin-bottom: 15px; font-weight: 500; text-align:center;">
+          {% for msg in messages %}
+              <p>{{ msg }}</p>
+          {% endfor %}
+      </div>
+    {% endif %}
+    {% endwith %}
+
+    <form method="POST" style="text-align:left; max-width: 420px; margin:auto;">
+
+        <label style="font-weight:600;">First Name:</label><br>
+        <input type="text" name="first_name" value="{{ patient.first_name }}" class="form-input">
+        <br><br>
+
+        <label style="font-weight:600;">Last Name:</label><br>
+        <input type="text" name="last_name" value="{{ patient.last_name }}" class="form-input">
+        <br><br>
+
+        <label style="font-weight:600;">Phone:</label><br>
+        <input type="text" name="phone" value="{{ patient.phone }}" class="form-input">
+        <br><br>
+
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:10px;">
+            Save Changes
+        </button>
+
+    </form>
+
+</div>
+
+<div style="text-align:center; margin-top:20px;">
+    <a href="{{ url_for('view_patients') }}" class="btn btn-secondary" style="width:230px;">
+        Back to Patients
+    </a>
+</div>
+
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Choose Time{% endblock %}
+
+{% block content %}
+
+<h2 style="text-align:center; color:#d63384;">
+    Select New Time
+</h2>
+
+<p style="text-align:center;">
+    <strong>Date:</strong> {{ selected_date }}
+</p>
+
+<div style="max-width:500px; margin:auto;">
+
+    <form method="POST" action="{{ url_for('reschedule_confirm', appointment_id=appointment.id) }}">
+
+        <input type="hidden" name="date" value="{{ selected_date }}">
+
+        {% for t in times %}
+        <label style="display:block; margin-bottom:10px;">
+            <input type="radio" name="time" value="{{ t }}" required>
+            {{ t }}
+        </label>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:20px;">
+            Confirm New Time
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

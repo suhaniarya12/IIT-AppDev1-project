@@ -1,42 +1,14 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Hospital Management System</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
-            margin: 0;
-            background: #f4f4f4;
-        }
-        h1 {
-            margin-bottom: 30px;
-        }
-        .btn {
-            padding: 12px 22px;
-            margin: 10px;
-            text-decoration: none;
-            color: #fff;
-            background: #007bff;
-            border-radius: 6px;
-            font-size: 18px;
-        }
-        .btn:hover {
-            background: #0056b3;
-        }
-    </style>
-</head>
-<body>
+{% extends "base.html" %}
 
-    <h1>Hospital Management System</h1>
+{% block title %}Hospital Management System{% endblock %}
 
-    <a href="{{ url_for('register') }}" class="btn">Patient Signup</a>
-    <a href="{{ url_for('login') }}" class="btn">Login</a>
+{% block content %}
+<div class="card">
+    <h1 style="color: #d63384; margin-bottom: 25px; font-weight: 600;">
+        Hospital Management System
+    </h1>
 
-</body>
-</html>
+    <a href="{{ url_for('login') }}" class="btn btn-primary">Login</a>
+    <a href="{{ url_for('register') }}" class="btn btn-secondary">Patient Signup</a>
+</div>
+{% endblock %}

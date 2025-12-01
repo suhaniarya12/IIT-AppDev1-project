@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}{% endblock %}</title>
+
+    <style>
+        body {
+            font-family: "Inter", Helvetica, Arial, sans-serif;
+            background: #fef7fa;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 6px 20px rgba(255, 105, 180, 0.18);
+            width: fit-content;
+            margin: 40px auto;
+            text-align: center;
+        }
+
+        .btn {
+            display: block;
+            margin: 12px auto;
+            padding: 12px 20px;
+            width: 80%;
+            text-decoration: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 500;
+            transition: 0.25s ease;
+            cursor: pointer;
+            border: none;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: #ff7bb0;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #ff5fa1;
+        }
+
+        .btn-secondary {
+            background: #ffe4ef;
+            color: #d63384;
+            border: 1px solid #ffbcd3;
+        }
+
+        .btn-secondary:hover {
+            background: #ffd6e7;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ffbcd3;
+        }
+
+        .table1 {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .table1 th {
+            background: #ffd6e7;
+            color: #a61c6e;
+            padding: 12px;
+            font-weight: 600;
+            text-align: left;
+            border-bottom: 2px solid #f3c9dc;
+        }
+
+        .table1 td {
+            padding: 12px;
+            border-bottom: 1px solid #f3c9dc;
+            color: #555;
+        }
+
+        .table1 tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table1 tr:hover {
+            background: #fff1f7;
+        }
+
+    </style>
+</head>
+
+<body>
+    {% block content %}{% endblock %}
+</body>
+</html>

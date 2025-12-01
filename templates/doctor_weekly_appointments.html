@@ -1,25 +1,57 @@
-<h2>Appointments for Next 7 Days</h2>
+{% extends "base.html" %}
 
-{% if appointments %}
-<table border="1" cellpadding="6">
-    <tr>
-        <th>Date</th>
-        <th>Time</th>
-        <th>Patient</th>
-        <th>Status</th>
-    </tr>
+{% block title %}Weekly Appointments{% endblock %}
 
-    {% for a in appointments %}
-    <tr>
-        <td>{{ a.date }}</td>
-        <td>{{ a.time }}</td>
-        <td>{{ a.patient.first_name }} {{ a.patient.last_name }}</td>
-        <td>{{ a.status }}</td>
-    </tr>
-    {% endfor %}
-</table>
-{% else %}
-<p>No appointments this week.</p>
-{% endif %}
+{% block content %}
 
-<a href="{{ url_for('doctor_dashboard') }}">Back</a>
+<div class="card" style="max-width: 900px; margin:auto;">
+
+    <h2 style="color:#d63384; font-weight:600; text-align:center; margin-bottom:15px;">
+        Appointments for Next 7 Days
+    </h2>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div style="color: crimson; margin-bottom: 15px; font-weight: 500; text-align:center;">
+          {% for msg in messages %}
+              <p>{{ msg }}</p>
+          {% endfor %}
+      </div>
+    {% endif %}
+    {% endwith %}
+
+    {% if appointments %}
+    <table class="table1">
+        <tr>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Patient</th>
+            <th>Status</th>
+        </tr>
+
+        {% for a in appointments %}
+        <tr>
+            <td>{{ a.date }}</td>
+            <td>{{ a.time }}</td>
+            <td>{{ a.patient.first_name }} {{ a.patient.last_name }}</td>
+            <td>{{ a.status }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    {% else %}
+    <p style="text-align:center; color:#888;">No appointments this week.</p>
+    {% endif %}
+
+</div>
+
+<div style="text-align:center; margin-top:20px;">
+    <a href="{{ url_for('doctor_dashboard') }}" 
+       class="btn btn-secondary"
+       style="width:200px; display:block; margin: 0 auto;">
+        Back
+    </a>
+</div>
+
+{% endblock %}

@@ -1,32 +1,51 @@
-<!-- FLASH MESSAGES -->
-{% with messages = get_flashed_messages() %}
-{% if messages %}
-  <div style="color:red; margin-bottom: 15px;">
-      {% for msg in messages %}
-          <p>{{ msg }}</p>
-      {% endfor %}
-  </div>
-{% endif %}
-{% endwith %}
+{% extends "base.html" %}
 
-<form method="POST">
+{% block title %}Login{% endblock %}
 
-    <label>Login As:</label><br>
-    <select name="role" required>
-        <option value="patient">Patient</option>
-        <option value="doctor">Doctor</option>
-        <option value="admin">Admin</option>
-    </select>
-    <br><br>
+{% block content %}
 
-    <label>Username:</label><br>
-    <input type="text" name="username" required>
-    <br><br>
+<div class="card" style="width: 420px;">
 
-    <label>Password:</label><br>
-    <input type="password" name="password" required>
-    <br><br>
+    <h2 style="color:#d63384; font-weight:600; margin-bottom:20px;">
+        Login
+    </h2>
 
-    <button type="submit">Login</button>
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div style="color: crimson; margin-bottom: 15px; font-weight: 500;">
+          {% for msg in messages %}
+              <p>{{ msg }}</p>
+          {% endfor %}
+      </div>
+    {% endif %}
+    {% endwith %}
 
-</form>
+    <form method="POST" style="text-align:left;">
+
+        <label style="font-weight:500;">Login As:</label>
+        <select name="role" required>
+            <option value="patient">Patient</option>
+            <option value="doctor">Doctor</option>
+            <option value="admin">Admin</option>
+        </select>
+
+        <br><br>
+
+        <label style="font-weight:500;">Username:</label>
+        <input type="text" name="username" required>
+
+        <br><br>
+
+        <label style="font-weight:500;">Password:</label>
+        <input type="password" name="password" required>
+
+        <br><br>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">Login</button>
+
+    </form>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Reschedule Appointment{% endblock %}
+
+{% block content %}
+
+<h2 style="text-align:center; color:#d63384; font-weight:600; margin-bottom:10px;">
+    Reschedule Appointment — Select Time Block
+</h2>
+
+<!-- Flash messages -->
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+  <div style="color: crimson; margin-bottom: 15px; font-weight: 500; text-align:center;">
+      {% for msg in messages %}
+          <p>{{ msg }}</p>
+      {% endfor %}
+  </div>
+{% endif %}
+{% endwith %}
+
+<style>
+.availability-box {
+    background: white;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 6px 20px rgba(255, 105, 180, 0.18);
+    max-width: 750px;
+    margin: 20px auto;
+}
+
+.week-nav {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.week-btn {
+    padding: 10px 18px;
+    background: #ffe4ef;
+    border-radius: 12px;
+    border: 1px solid #ffbcd3;
+    text-decoration: none;
+    color: #a61c6e;
+    font-weight: 500;
+}
+
+.availability-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 15px;
+    gap: 20px;
+}
+
+.date-box {
+    width: 150px;
+    text-align: center;
+    padding: 10px;
+    background: #ffe4ef;
+    border: 1px solid #ffbcd3;
+    border-radius: 10px;
+    font-weight: 600;
+    color: #a61c6e;
+}
+
+.slot {
+    padding: 10px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 500;
+    min-width: 110px;
+    text-align: center;
+}
+
+.slot.green {
+    background: #d4f8d8;
+    border: 1px solid #7bbb7b;
+    color: #236b23;
+}
+
+.slot.red {
+    background: #f7d6d6;
+    border: 1px solid #d88;
+    color: #822;
+    cursor: not-allowed;
+}
+</style>
+
+<div class="availability-box">
+
+    <div class="week-nav">
+        <a class="week-btn"
+           href="{{ url_for('reschedule_step1', appointment_id=appointment.id, week=week-1) }}">
+            ⬅ Previous
+        </a>
+
+        <a class="week-btn"
+           href="{{ url_for('reschedule_step1', appointment_id=appointment.id, week=week+1) }}">
+            Next ➡
+        </a>
+    </div>
+
+    {% for day in availability_data %}
+    <div class="availability-row">
+
+        <div class="date-box">{{ day.date }}</div>
+
+        {% if day.slot1_available %}
+            <a class="slot green"
+               href="{{ url_for('reschedule_step2',
+                                appointment_id=appointment.id,
+                                date=day.date,
+                                slot=day.slot1) }}">
+                {{ day.slot1 }}
+            </a>
+        {% else %}
+            <div class="slot red">{{ day.slot1 }}</div>
+        {% endif %}
+
+        {% if day.slot2_available %}
+            <a class="slot green"
+               href="{{ url_for('reschedule_step2',
+                                appointment_id=appointment.id,
+                                date=day.date,
+                                slot=day.slot2) }}">
+                {{ day.slot2 }}
+            </a>
+        {% else %}
+            <div class="slot red">{{ day.slot2 }}</div>
+        {% endif %}
+
+    </div>
+    {% endfor %}
+
+</div>
+
+<div style="text-align:center; margin-top:20px;">
+    <a href="{{ url_for('patient_upcoming') }}" class="btn btn-secondary" style="width:200px;">
+        Back
+    </a>
+</div>
+
+{% endblock %}

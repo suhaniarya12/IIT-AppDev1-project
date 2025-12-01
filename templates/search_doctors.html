@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Search Doctors{% endblock %}
+
+{% block content %}
+
+<div class="card" style="max-width: 800px; margin:auto;">
+
+    <h2 style="color:#d63384; font-weight:600; margin-bottom:20px;">
+        Search Doctors
+    </h2>
+
+    <form method="POST" style="text-align:left; margin-bottom:20px;">
+
+    <input type="text" 
+           name="query" 
+           placeholder="Search by name or specialization"
+           style="
+                width:100%;
+                box-sizing:border-box;
+                margin-bottom:15px;
+                padding:12px;
+           ">
+
+    <button type="submit" 
+            class="btn btn-primary" 
+            style="width:100%; margin-top:5px;">
+        Search
+    </button>
+
+</form>
+
+
+    {% if results %}
+    <table class="table1">
+        <tr>
+            <th>Name</th>
+            <th>Specialisation</th>
+            <th>Action</th>
+        </tr>
+
+        {% for d in results %}
+        <tr>
+            <td>{{ d.name }}</td>
+            <td>{{ d.specialisation }}</td>
+            <td>
+                <a href="{{ url_for('book_page', doctor_id=d.id) }}" style="color:#d63384;">
+                    Book Appointment
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    {% elif results is not none %}
+    <p style="color:#888; margin-top:10px;">No doctors found.</p>
+    {% endif %}
+
+</div>
+
+<div style="max-width:800px; margin:20px auto; text-align:center;">
+    <a href="{{ url_for('patient_dashboard') }}" class="btn btn-secondary" style="width:200px;">
+        Back
+    </a>
+</div>
+
+{% endblock %}

@@ -1,10 +1,56 @@
-<h2>Add Doctor</h2>
+{% extends "base.html" %}
 
-<form method="POST">
-    Name: <input type="text" name="name" required><br><br>
-    Username: <input type="text" name="username" required><br><br>
-    Password: <input type="password" name="password" required><br><br>
-    Specialisation: <input type="text" name="specialisation" required><br><br>
+{% block title %}Add Doctor{% endblock %}
 
-    <button type="submit">Add Doctor</button>
-</form>
+{% block content %}
+
+<div class="card" style="max-width: 600px; margin:auto; padding-bottom:25px;">
+
+    <h2 style="text-align:center; color:#d63384; font-weight:600; margin-bottom:10px;">
+        Add Doctor
+    </h2>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div style="color: crimson; margin-bottom: 15px; font-weight: 500; text-align:center;">
+          {% for msg in messages %}
+              <p>{{ msg }}</p>
+          {% endfor %}
+      </div>
+    {% endif %}
+    {% endwith %}
+
+    <form method="POST" style="text-align:left; max-width:400px; margin:auto;">
+
+        <label style="font-weight:600;">Name:</label><br>
+        <input type="text" name="name" class="form-input" required>
+        <br><br>
+
+        <label style="font-weight:600;">Username:</label><br>
+        <input type="text" name="username" class="form-input" required>
+        <br><br>
+
+        <label style="font-weight:600;">Password:</label><br>
+        <input type="password" name="password" class="form-input" required>
+        <br><br>
+
+        <label style="font-weight:600;">Specialisation:</label><br>
+        <input type="text" name="specialisation" class="form-input" required>
+        <br><br>
+
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:10px;">
+            Add Doctor
+        </button>
+
+    </form>
+
+</div>
+
+<div style="text-align:center; margin-top:20px;">
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary" style="width:200px;">
+        Back
+    </a>
+</div>
+
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+
+<div class="card" style="max-width: 600px; margin:auto;">
+
+    <h2 style="color:#d63384; font-weight:600; margin-bottom:20px;">
+        My Profile
+    </h2>
+
+    <p><strong style="color:#d63384;">Name:</strong> 
+       {{ patient.first_name }} {{ patient.last_name }}</p>
+
+    <p><strong style="color:#d63384;">Username:</strong> 
+       {{ patient.username }}</p>
+
+    <p><strong style="color:#d63384;">Phone:</strong> 
+       {{ patient.phone }}</p>
+
+    <p><strong style="color:#d63384;">Date of Birth:</strong> 
+       {{ patient.dob }}</p>
+
+    <br>
+
+    <a href="{{ url_for('patient_edit_profile') }}" 
+        class="btn btn-primary"
+        style="width:80%; display:block; margin:0 auto;">
+        Edit Profile
+    </a>
+
+
+</div>
+
+<div style="max-width:600px; margin:20px auto; text-align:center;">
+    <a href="{{ url_for('patient_dashboard') }}" 
+       class="btn btn-secondary" 
+       style="width:200px;">
+        Back to Dashboard
+    </a>
+</div>
+
+{% endblock %}

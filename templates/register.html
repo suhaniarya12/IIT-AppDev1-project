@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Registration{% endblock %}
+
+{% block content %}
+
+<div class="card" style="max-width: 600px; margin:auto;">
+
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div style="color:rgb(0, 180, 50); margin-bottom: 15px; font-weight:500;">
+          {% for msg in messages %}
+              <p>{{ msg }}</p>
+          {% endfor %}
+      </div>
+    {% endif %}
+    {% endwith %}
+
+    <h2 style="color:#d63384; font-weight:600; margin-bottom:20px;">
+        Patient Registration
+    </h2>
+
+    <form method="POST" style="text-align:left;">
+
+        <label style="font-weight:500;">Username:</label>
+        <input type="text" name="username" required>
+
+        <br><br>
+
+        <label style="font-weight:500;">Password:</label>
+        <input type="password" name="password" required>
+
+        <br><br>
+
+        <label style="font-weight:500;">First Name:</label>
+        <input type="text" name="first_name" required>
+
+        <br><br>
+
+        <label style="font-weight:500;">Last Name:</label>
+        <input type="text" name="last_name" required>
+
+        <br><br>
+
+        <label style="font-weight:500;">Phone:</label>
+        <input type="text" name="phone">
+
+        <br><br>
+
+        <label style="font-weight:500;">Date of Birth:</label>
+        <input type="date" name="dob">
+
+        <br><br>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">Register</button>
+    </form>
+
+</div>
+
+<div style="max-width:600px; margin:20px auto; text-align:center;">
+    <a href="{{ url_for('login') }}" class="btn btn-secondary" style="width:220px;">
+        Already have an account? Login
+    </a>
+</div>
+
+{% endblock %}

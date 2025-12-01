@@ -1,39 +1,93 @@
-<h2>Doctor Dashboard</h2>
+{% extends "base.html" %}
 
-<p>Welcome Dr. {{ doctor.name }}!</p>
+{% block title %}Doctor Dashboard{% endblock %}
 
-<p><strong>Total upcoming appointments:</strong> {{ upcoming_count }}</p>
+{% block content %}
 
-<hr>
+<div class="card" style="max-width: 900px; margin:auto; text-align:center;">
 
-<h3>Today's Appointments ({{ todays_appointments|length }})</h3>
+    <h2 style="color:#d63384; font-weight:600; margin-bottom:10px;">
+        Doctor Dashboard
+    </h2>
 
-{% if todays_appointments %}
-<table border="1" cellpadding="6">
-    <tr>
-        <th>Time</th>
-        <th>Patient</th>
-        <th>Status</th>
-    </tr>
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div style="color: crimson; margin-bottom: 15px; font-weight: 500; text-align:center;">
+          {% for msg in messages %}
+              <p>{{ msg }}</p>
+          {% endfor %}
+      </div>
+    {% endif %}
+    {% endwith %}
 
-    {% for a in todays_appointments %}
-    <tr>
-        <td>{{ a.time }}</td>
-        <td>{{ a.patient.first_name }} {{ a.patient.last_name }}</td>
-        <td>{{ a.status }}</td>
-    </tr>
-    {% endfor %}
-</table>
-{% else %}
-<p>No appointments today.</p>
-{% endif %}
+    <p style="font-size:17px; margin-bottom:5px;">
+        Welcome Dr. <strong style="color:#d63384;">{{ doctor.name }}</strong>!
+    </p>
 
-<hr>
+    <p style="font-size:16px;">
+        <strong style="color:#d63384;">Total Upcoming Appointments:</strong>
+        {{ upcoming_count }}
+    </p>
 
-<ul>
-    <li><a href="{{ url_for('doctor_all_appointments') }}">View all appointments</a></li>
-    <li><a href="{{ url_for('doctor_update_availability') }}">Update Availability</a></li>
-    <li><a href="{{ url_for('doctor_edit_profile') }}">Edit Profile</a></li>
-    <li><a href="{{ url_for('index') }}">Home</a></li>
-</ul>
+    <hr style="border:0; border-top:1px solid #ffd6e7; margin:20px 0;">
 
+    <h3 style="color:#d63384; font-weight:600; margin-bottom:15px;">
+        Today's Appointments ({{ todays_appointments|length }})
+    </h3>
+
+    {% if todays_appointments %}
+    <table class="table1">
+        <tr>
+            <th>Time</th>
+            <th>Patient</th>
+            <th>Status</th>
+        </tr>
+
+        {% for a in todays_appointments %}
+        <tr>
+            <td>{{ a.time }}</td>
+            <td>{{ a.patient.first_name }} {{ a.patient.last_name }}</td>
+            <td>{{ a.status }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p style="color:#777;">No appointments today.</p>
+    {% endif %}
+
+    <hr style="border:0; border-top:1px solid #ffd6e7; margin:20px 0;">
+
+    <h3 style="color:#d63384; font-weight:600; margin-bottom:10px;">Quick Links</h3>
+
+    <ul style="list-style:none; padding-left:0; text-align:left; max-width:350px; margin:auto;">
+        <li style="margin:8px 0;">
+            <a href="{{ url_for('doctor_all_appointments') }}">→ View All Appointments</a>
+        </li>
+
+        <li style="margin:8px 0;">
+            <a href="{{ url_for('doctor_weekly_appointments') }}">→ Weekly Appointments</a>
+        </li>
+
+        <li style="margin:8px 0;">
+            <a href="{{ url_for('doctor_update_availability') }}">→ Update Availability</a>
+        </li>
+
+        <li style="margin:8px 0;">
+            <a href="{{ url_for('doctor_edit_profile') }}">→ Edit Profile</a>
+        </li>
+
+        <li style="margin:8px 0;">
+            <a href="{{ url_for('index') }}">→ Home</a>
+        </li>
+    </ul>
+
+    <a href="{{ url_for('login') }}" 
+       class="btn btn-secondary" 
+       style="width:200px; margin-top:20px;">
+       Logout
+    </a>
+
+</div>
+
+{% endblock %}

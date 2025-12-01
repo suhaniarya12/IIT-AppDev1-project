@@ -1,13 +1,177 @@
-<h2>Update Availability</h2>
+{% extends "base.html" %}
 
-<form method="POST">
-    <label>Availability (e.g. Mon-Fri, 10am–5pm):</label><br>
-    <input type="text" name="availability"
-           value="{{ doctor.availability or '' }}">
-    <br><br>
+{% block title %}Doctor Availability{% endblock %}
 
-    <button type="submit">Save</button>
-</form>
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+  <div style="color:rgb(0, 255, 30); margin-bottom: 15px;">
+      {% for msg in messages %}
+          <p>{{ msg }}</p>
+      {% endfor %}
+  </div>
+{% endif %}
+{% endwith %}
 
-<br>
-<a href="{{ url_for('doctor_dashboard') }}">Back</a>
+{% block content %}
+
+<style>
+.availability-box {
+    background: white;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 6px 20px rgba(255, 105, 180, 0.18);
+    max-width: 750px;
+    margin: 20px auto;
+}
+
+.availability-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 15px;
+}
+
+.date-box {
+    width: 140px;
+    text-align: center;
+    padding: 10px;
+    background: #ffe4ef;
+    border: 1px solid #ffbcd3;
+    border-radius: 10px;
+    margin-right: 15px;
+    font-weight: 600;
+    color: #a61c6e;
+}
+
+.slot {
+    padding: 10px 14px;
+    margin-right: 10px;
+    border-radius: 10px;
+    border: 1px solid #888;
+    cursor: pointer;
+    user-select: none;
+    font-size: 14px;
+}
+
+.slot.green {
+    background: #d6f5dd;
+    border-color: #7bbb7b;
+}
+
+.slot.red {
+    background: #f9d6d9;
+    border-color: #d88;
+}
+
+.slot.selected {
+    background: #ffd6e7 !important;
+    border-color: #d63384;
+}
+
+.button-row {
+    display: flex;
+    gap: 12px;
+    margin: 15px 0;
+    justify-content: center;
+}
+
+.nav-btn {
+    padding: 10px 18px;
+    background: #ffe4ef;
+    border-radius: 12px;
+    border: 1px solid #ffbcd3;
+    text-decoration: none;
+    color: #a61c6e;
+    font-weight: 500;
+}
+
+#add-btn, #remove-btn {
+    padding: 12px 22px;
+    border-radius: 12px;
+    border: 1px solid #8ccf97;
+    cursor: pointer;
+    display: none;
+    margin-top: 15px;
+}
+
+#add-btn {
+    background: #d8fce0;
+}
+
+#remove-btn {
+    background: #ffd1d6;
+    border-color: #e38a9a;
+}
+</style>
+
+<h2 style="color:#d63384; text-align:center; font-weight:600;">
+    Doctor's Availability
+</h2>
+
+<div class="button-row">
+    <a class="nav-btn" href="{{ url_for('doctor_update_availability', week=week-1) }}">⬅ Previous 7 Days</a>
+    <a class="nav-btn" href="{{ url_for('doctor_update_availability', week=week+1) }}">Next 7 Days ➡</a>
+</div>
+
+<div class="availability-box">
+
+    {% for day in availability_data %}
+    <div class="availability-row">
+
+        <div class="date-box">{{ day.date }}</div>
+
+        <div class="slot {{ 'green' if day.slot1_available else 'red' }}"
+             data-date="{{ day.date }}" data-slot="{{ day.slot1 }}" data-available="{{ day.slot1_available }}">
+            {{ day.slot1 }}
+        </div>
+
+        <div class="slot {{ 'green' if day.slot2_available else 'red' }}"
+             data-date="{{ day.date }}" data-slot="{{ day.slot2 }}" data-available="{{ day.slot2_available }}">
+            {{ day.slot2 }}
+        </div>
+
+    </div>
+    {% endfor %}
+
+    <form id="availability-form" method="POST">
+        <input type="hidden" name="selected_date" id="selected_date">
+        <input type="hidden" name="selected_slot" id="selected_slot">
+        <input type="hidden" name="remove_slot" id="remove_slot">
+
+        <button type="submit" id="add-btn">Add Availability</button>
+        <button type="submit" id="remove-btn">Remove Availability</button>
+    </form>
+
+</div>
+
+<script>
+const slots = document.querySelectorAll(".slot");
+const addBtn = document.getElementById("add-btn");
+const removeBtn = document.getElementById("remove-btn");
+
+slots.forEach(slot => {
+    slot.addEventListener("click", () => {
+
+        slots.forEach(s => s.classList.remove("selected"));
+        slot.classList.add("selected");
+
+        const isAvailable = slot.dataset.available === "True";
+
+        document.getElementById("selected_date").value = slot.dataset.date;
+        document.getElementById("selected_slot").value = slot.dataset.slot;
+        document.getElementById("remove_slot").value = isAvailable ? slot.dataset.slot : "";
+
+        addBtn.style.display = isAvailable ? "none" : "inline-block";
+        removeBtn.style.display = isAvailable ? "inline-block" : "none";
+    });
+});
+</script>
+
+<div style="max-width:750px; margin:20px auto; text-align:center;">
+    <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-secondary" style="width:200px;">
+        Back
+    </a>
+</div>
+
+{% endblock %}

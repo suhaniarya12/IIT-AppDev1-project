@@ -1,33 +1,91 @@
-<h2>All Patients</h2>
+{% extends "base.html" %}
 
-<table border="1" cellpadding="6">
-    <tr>
-        <th>ID</th>
-        <th>Name</th>
-        <th>Username</th>
-        <th>Phone</th>
-        <th>Blacklisted</th>
-        <th>Actions</th>
-    </tr>
-    {% for p in patients %}
-    <tr>
-        <td>{{ p.id }}</td>
-        <td>{{ p.first_name }} {{ p.last_name }}</td>
-        <td>{{ p.username }}</td>
-        <td>{{ p.phone or '' }}</td>
-        <td>{{ 'Yes' if p.is_blacklisted else 'No' }}</td>
-        <td>
-            <a href="{{ url_for('edit_patient', patient_id=p.id) }}">Edit</a> |
-            <a href="{{ url_for('delete_patient', patient_id=p.id) }}" onclick="confirm('Delete this patient?');">Delete</a> |
-            {% if not p.is_blacklisted %}
-                <a href="{{ url_for('blacklist_patient', patient_id=p.id) }}" onclick= "confirm('Blacklist this patient?');">Blacklist</a>
-            {% else %}
-                <a href="{{ url_for('unblacklist_patient', patient_id=p.id) }}">Unblacklist</a>
-            {% endif %}
-        </td>
-    </tr>
-    {% endfor %}
-</table>
+{% block title %}All Patients{% endblock %}
 
-<br>
-<a href="{{ url_for('admin_dashboard') }}">Back to dashboard</a>
+{% block content %}
+
+<div class="card" style="max-width: 1000px; margin:auto;">
+
+    <h2 style="text-align:center; color:#d63384; font-weight:600; margin-bottom:10px;">
+        All Patients
+    </h2>
+
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div style="color: crimson; margin-bottom: 15px; font-weight: 500; text-align:center;">
+          {% for msg in messages %}
+              <p>{{ msg }}</p>
+          {% endfor %}
+      </div>
+    {% endif %}
+    {% endwith %}
+
+    <table class="table1">
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Username</th>
+            <th>Phone</th>
+            <th>Blacklisted</th>
+            <th>Actions</th>
+        </tr>
+
+        {% for p in patients %}
+        <tr>
+            <td>{{ p.id }}</td>
+            <td>{{ p.first_name }} {{ p.last_name }}</td>
+            <td>{{ p.username }}</td>
+            <td>{{ p.phone or '' }}</td>
+
+            <td>
+                {% if p.is_blacklisted %}
+                    <span style="color:red; font-weight:600;">Yes</span>
+                {% else %}
+                    <span style="color:green; font-weight:600;">No</span>
+                {% endif %}
+            </td>
+
+            <td style="text-align:center;">
+
+                <a href="{{ url_for('edit_patient', patient_id=p.id) }}"
+                   style="color:#d63384;">
+                   Edit
+                </a>
+                |
+
+                <a href="{{ url_for('delete_patient', patient_id=p.id) }}"
+                   style="color:#d63384;"
+                   onclick="return confirm('Delete this patient?');">
+                   Delete
+                </a>
+                |
+
+                {% if not p.is_blacklisted %}
+                    <a href="{{ url_for('blacklist_patient', patient_id=p.id) }}"
+                       style="color:#d63384;"
+                       onclick="return confirm('Blacklist this patient?');">
+                       Blacklist
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('unblacklist_patient', patient_id=p.id) }}"
+                       style="color:#d63384;">
+                       Unblacklist
+                    </a>
+                {% endif %}
+
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+</div>
+
+<div style="text-align:center; margin-top:20px;">
+    <a href="{{ url_for('admin_dashboard') }}" 
+       class="btn btn-secondary"
+       style="width:250px;">
+        Back to Dashboard
+    </a>
+</div>
+
+{% endblock %}

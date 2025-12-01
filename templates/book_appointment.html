@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Book Appointment{% endblock %}
+
+{% block content %}
+
+<style>
+.availability-box {
+    width: 650px;
+    padding: 20px;
+    border: 1px solid #444;
+    border-radius: 10px;
+    background: white;
+    margin: auto;
+}
+.availability-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+}
+.date-box {
+    width: 120px;
+    text-align: center;
+    padding: 8px;
+    background: #e4e9f2;
+    border: 1px solid #999;
+    border-radius: 5px;
+    margin-right: 15px;
+    font-weight: bold;
+}
+.slot {
+    padding: 8px 15px;
+    margin-right: 10px;
+    border-radius: 6px;
+    border: 1px solid #888;
+    cursor: pointer;
+    user-select: none;
+}
+.slot.green { background: #d8f5d4; border-color:#7bbb7b; }
+.slot.red { background: #f5d4d4; border-color:#bb7b7b; opacity:0.5; cursor:not-allowed; }
+.slot.selected { background:#a9c9f8 !important; border-color:#3373cc; }
+.week-btn {
+    padding: 6px 12px;
+    background: #eee;
+    border: 1px solid #aaa;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: bold;
+}
+.week-nav { display:flex; justify-content:space-between; margin-bottom:10px; }
+</style>
+
+
+<h2 style="text-align:center; color:#d63384;">Book Appointment with Dr. {{ doctor.name }}</h2>
+
+<div class="availability-box">
+
+    <div class="week-nav">
+        <a class="week-btn" href="{{ url_for('book_page', doctor_id=doctor.id, week=week-1) }}">⬅ Previous</a>
+        <a class="week-btn" href="{{ url_for('book_page', doctor_id=doctor.id, week=week+1) }}">Next ➡</a>
+    </div>
+
+    {% for day in availability_data %}
+    <div class="availability-row">
+        <div class="date-box">{{ day.date }}</div>
+
+        <div class="slot {{ 'green' if day.slot1_available else 'red' }}"
+             data-date="{{ day.date }}"
+             data-slot="{{ day.slot1 }}"
+             data-available="{{ '1' if day.slot1_available else '0' }}">
+             {{ day.slot1 }}
+        </div>
+
+        <div class="slot {{ 'green' if day.slot2_available else 'red' }}"
+             data-date="{{ day.date }}"
+             data-slot="{{ day.slot2 }}"
+             data-available="{{ '1' if day.slot2_available else '0' }}">
+             {{ day.slot2 }}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<form id="go-time-form" method="GET" action="{{ url_for('choose_time', doctor_id=doctor.id) }}">
+    <input type="hidden" name="date" id="selected_date">
+    <input type="hidden" name="slot" id="selected_slot">
+
+    <button type="submit"
+            class="btn btn-primary"
+            style="width:100%; margin-top:20px;">
+        Choose Time
+    </button>
+</form>
+
+
+<script>
+const slots = document.querySelectorAll(".slot");
+
+slots.forEach(slot => {
+    slot.addEventListener("click", () => {
+
+        if (slot.dataset.available === "0") return;
+
+        slots.forEach(s => s.classList.remove("selected"));
+        slot.classList.add("selected");
+
+        document.getElementById("selected_date").value = slot.dataset.date;
+        document.getElementById("selected_slot").value = slot.dataset.slot;
+    });
+});
+
+document.getElementById("go-time-form").addEventListener("submit", function(e){
+    if (!document.getElementById("selected_slot").value) {
+        alert("Please select a slot first!");
+        e.preventDefault();
+    }
+});
+</script>
+
+{% endblock %}

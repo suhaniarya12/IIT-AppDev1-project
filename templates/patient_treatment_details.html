@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Treatment Details{% endblock %}
+
+{% block content %}
+
+<div class="card" style="max-width: 600px; margin:auto;">
+
+    <h2 style="color:#d63384; font-weight:600; margin-bottom:20px;">
+        Treatment Details
+    </h2>
+
+    {% if treatment %}
+
+        <p>
+            <strong style="color:#d63384;">Doctor:</strong>
+            {{ appointment.doctor.name }}
+        </p>
+
+        <p>
+            <strong style="color:#d63384;">Date:</strong>
+            {{ appointment.date }}
+        </p>
+
+        <hr style="border:0; border-top:1px solid #ffd6e7; margin:20px 0;">
+
+        <p>
+            <strong style="color:#d63384;">Diagnosis:</strong>
+            {{ treatment.diagnosis }}
+        </p>
+
+        <p>
+            <strong style="color:#d63384;">Prescription:</strong>
+            {{ treatment.prescription }}
+        </p>
+
+        <p>
+            <strong style="color:#d63384;">Notes:</strong>
+            {{ treatment.notes }}
+        </p>
+
+    {% else %}
+
+        <p style="color:#888; font-size:16px;">
+            No treatment details available for this appointment.
+        </p>
+
+    {% endif %}
+
+</div>
+
+<div style="max-width:600px; margin:20px auto; text-align:center;">
+    <a href="{{ url_for('patient_past') }}" 
+       class="btn btn-secondary"
+       style="width:220px;">
+        Back to Past Appointments
+    </a>
+</div>
+
+{% endblock %}

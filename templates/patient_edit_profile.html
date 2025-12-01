@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Profile{% endblock %}
+
+{% block content %}
+
+<div class="card" style="max-width: 600px; margin:auto;">
+
+    <h2 style="color:#d63384; font-weight:600; margin-bottom:20px;">
+        Edit Profile
+    </h2>
+
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div style="color: crimson; margin-bottom: 15px; font-weight: 500;">
+          {% for msg in messages %}
+              <p>{{ msg }}</p>
+          {% endfor %}
+      </div>
+    {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+
+        <label style="font-weight:500;">First Name:</label>
+        <input type="text" name="first_name" value="{{ patient.first_name }}" required>
+
+        <br><br>
+
+        <label style="font-weight:500;">Last Name:</label>
+        <input type="text" name="last_name" value="{{ patient.last_name }}" required>
+
+        <br><br>
+
+        <label style="font-weight:500;">Phone:</label>
+        <input type="text" name="phone" value="{{ patient.phone }}">
+
+        <br><br>
+
+        <label style="font-weight:500;">New Password (optional):</label>
+        <input type="password" name="password">
+
+        <br><br>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">Save Changes</button>
+
+    </form>
+
+</div>
+
+<div style="max-width: 600px; margin: 20px auto; text-align:center;">
+    <a href="{{ url_for('patient_profile') }}" 
+       class="btn btn-secondary" 
+       style="display:inline-block; width:200px;">
+        Cancel
+    </a>
+</div>
+
+{% endblock %}

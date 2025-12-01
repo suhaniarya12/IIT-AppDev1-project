@@ -1,34 +1,108 @@
-<h2>Upcoming Appointments</h2>
-<table border="1" cellpadding="6">
-    <tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th></tr>
-    {% for a in upcoming %}
-    <tr>
-        <td>{{ a.patient.first_name }} {{ a.patient.last_name }}</td>
-        <td>{{ a.doctor.name }}</td>
-        <td>{{ a.date }}</td>
-        <td>{{ a.time }}</td>
-        <td>{{ a.status }}</td>
-    </tr>
-    {% else %}
-    <tr><td colspan="5">No upcoming appointments</td></tr>
-    {% endfor %}
-</table>
+{% extends "base.html" %}
 
-<h2>Past Appointments</h2>
-<table border="1" cellpadding="6">
-    <tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th></tr>
-    {% for a in past %}
-    <tr>
-        <td>{{ a.patient.first_name }} {{ a.patient.last_name }}</td>
-        <td>{{ a.doctor.name }}</td>
-        <td>{{ a.date }}</td>
-        <td>{{ a.time }}</td>
-        <td>{{ a.status }}</td>
-    </tr>
-    {% else %}
-    <tr><td colspan="5">No past appointments</td></tr>
-    {% endfor %}
-</table>
+{% block title %}All Appointments{% endblock %}
 
-<br>
-<a href="{{ url_for('admin_dashboard') }}">Back to dashboard</a>
+{% block content %}
+
+<!-- UPCOMING APPOINTMENTS -->
+<div class="card" style="max-width:1100px; margin:auto; margin-bottom:30px; padding-bottom:20px;">
+
+    <h2 style="text-align:center; color:#d63384; font-weight:600; margin-bottom:10px;">
+        Upcoming Appointments
+    </h2>
+
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div style="color: crimson; margin-bottom: 15px; font-weight: 500; text-align:center;">
+          {% for msg in messages %}
+              <p>{{ msg }}</p>
+          {% endfor %}
+      </div>
+    {% endif %}
+    {% endwith %}
+
+    <table class="table1">
+        <tr>
+            <th>Patient</th>
+            <th>Doctor</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+            <th>Diagnosis</th>
+            <th>Prescription</th>
+            <th>Notes</th>
+        </tr>
+
+        {% for a in upcoming %}
+        <tr>
+            <td>{{ a.patient.first_name }} {{ a.patient.last_name }}</td>
+            <td>{{ a.doctor.name }}</td>
+            <td>{{ a.date }}</td>
+            <td>{{ a.time }}</td>
+            <td>{{ a.status }}</td>
+            <td>{{ a.treatment.diagnosis if a.treatment else 'N/A' }}</td>
+            <td>{{ a.treatment.prescription if a.treatment else 'N/A' }}</td>
+            <td>{{ a.treatment.notes if a.treatment else 'N/A' }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="8" style="text-align:center; color:#777;">
+                No upcoming appointments.
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+</div>
+
+
+<div class="card" style="max-width:1100px; margin:auto; padding-bottom:20px;">
+
+    <h2 style="text-align:center; color:#d63384; font-weight:600; margin-bottom:10px;">
+        Past Appointments
+    </h2>
+
+    <table class="table1">
+        <tr>
+            <th>Patient</th>
+            <th>Doctor</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+            <th>Diagnosis</th>
+            <th>Prescription</th>
+            <th>Notes</th>
+        </tr>
+
+        {% for a in past %}
+        <tr>
+            <td>{{ a.patient.first_name }} {{ a.patient.last_name }}</td>
+            <td>{{ a.doctor.name }}</td>
+            <td>{{ a.date }}</td>
+            <td>{{ a.time }}</td>
+            <td>{{ a.status }}</td>
+            <td>{{ a.treatment.diagnosis if a.treatment else 'N/A' }}</td>
+            <td>{{ a.treatment.prescription if a.treatment else 'N/A' }}</td>
+            <td>{{ a.treatment.notes if a.treatment else 'N/A' }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="8" style="text-align:center; color:#777;">
+                No past appointments.
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+</div>
+
+
+<div style="text-align:center; margin-top:20px;">
+    <a href="{{ url_for('admin_dashboard') }}"
+       class="btn btn-secondary"
+       style="width:250px;">
+        Back to Dashboard
+    </a>
+</div>
+
+{% endblock %}
